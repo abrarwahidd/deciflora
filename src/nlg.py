@@ -48,13 +48,11 @@ def generate_nlg(
     prob_pct = probability * 100.0
     if prob_pct >= 80:
         recommendation_title = (
-            f"The system **highly recommends** planting '{label.capitalize()}' on this "
-            f"land, with a high confidence level of **{prob_pct:.2f}%**."
+            f"Sistem **sangat merekomendasikan** menanam '{label}' pada lahan ini, dengan tingkat kepercayaan tinggi **{prob_pct:.2f}%**."
         )
     else:
         recommendation_title = (
-            f"The system recommends '{label}' with a medium confidence level of "
-            f"**{prob_pct:.2f}%**."
+            f"Sistem merekomendasikan '{label}' dengan tingkat kepercayaan menengah **{prob_pct:.2f}%**."
         )
 
     # Top supporting factors (positive SHAP values)
@@ -62,8 +60,8 @@ def generate_nlg(
     for r in rows:
         if r["shap"] > 0:
             supporting.append(
-                f"Factor '{r['feature']}' with an actual value of {r['original']:.2f} is "
-                f"very ideal and strongly drives the probability of this plant's success."
+                f"Faktor '{r['feature']}' dengan nilai aktual {r['original']:.2f} sangat ideal "
+                f"dan sangat mendorong probabilitas keberhasilan tanaman ini."
             )
         if len(supporting) == 2:
             break
@@ -73,8 +71,8 @@ def generate_nlg(
     for r in rows:
         if r["shap"] < 0:
             warnings.append(
-                f"Factor '{r['feature']}' is currently at {r['original']:.2f}. Keep an "
-                f"eye on this metric because its value could potentially hinder optimal growth."
+                f"Faktor '{r['feature']}' saat ini berada di {r['original']:.2f}. Perlu diperhatikan "
+                f"karena nilainya berpotensi menghambat pertumbuhan optimal."
             )
         if len(warnings) == 2:
             break
@@ -82,9 +80,9 @@ def generate_nlg(
     # Assemble a single readable paragraph
     parts = [recommendation_title]
     if supporting:
-        parts.append("**Supporting factors:**\n- " + "\n- ".join(supporting))
+        parts.append("**Faktor pendukung:**\n- " + "\n- ".join(supporting))
     if warnings:
-        parts.append("**Agronomic warnings (less-than-ideal factors):**\n- " + "\n- ".join(warnings))
+        parts.append("**Peringatan agronomi (faktor kurang ideal):**\n- " + "\n- ".join(warnings))
 
     return {
         "recommendation_title": recommendation_title,

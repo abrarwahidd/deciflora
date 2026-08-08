@@ -1,71 +1,67 @@
-# 🌱 Crop Recommendation System
+# 🌱 Sistem Rekomendasi Tanaman
 
-An **inference-only** web application that predicts the most suitable crop for a piece of land based on soil and environmental parameters and explains *why* with SHAP and a natural-language (NLG) explanation.
+Aplikasi web **inference-only** yang memprediksi tanaman paling cocok untuk suatu lahan berdasarkan parameter tanah dan lingkungan, serta menjelaskan *mengapa* menggunakan SHAP dan penjelasan berbahasa Indonesia (NLG).
 
-Built with **Streamlit**, **XGBoost**, and **SHAP**.
-
----
-
-## 📋 Table of Contents
-
-- [Overview](#overview)
-- [Project Structure](#project-structure)
-- [How It Works](#how-it-works)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-  - [Train the model (optional)](#train-the-model-optional)
-  - [Run the application](#run-the-application)
-- [Usage](#usage)
-- [Model & Artifacts](#model--artifacts)
-- [Milestones](#milestones)
-- [Documentation](#documentation)
+Dibangun dengan **Streamlit**, **XGBoost**, dan **SHAP**.
 
 ---
 
-## Overview
+## 📋 Daftar Isi
 
-Given seven soil/environment inputs:
+- [Gambaran Umum](#gambaran-umum)
+- [Struktur Proyek](#struktur-proyek)
+- [Cara Kerja](#cara-kerja)
+- [Memulai](#memulai)
+  - [Prasyarat](#prasyarat)
+  - [Instalasi](#instalasi)
+  - [Latih model (opsional)](#latih-model-opsional)
+  - [Jalankan aplikasi](#jalankan-aplikasi)
+- [Penggunaan](#penggunaan)
+- [Model & Artefak](#model--artefak)
+- [Milestone](#milestone)
+- [Dokumentasi](#dokumentasi)
+
+---
+
+## Gambaran Umum
+
+Diberikan tujuh input tanah/lingkungan:
 
 - **N** — Nitrogen
-- **P** — Phosphorus
-- **K** — Potassium
-- **Temperature** (°C)
-- **Humidity** (%)
+- **P** — Fosfor
+- **K** — Kalium
+- **Suhu** (°C)
+- **Kelembapan** (%)
 - **pH**
-- **Rainfall** (mm)
+- **Curah Hujan** (mm)
 
-the application returns:
+aplikasi mengembalikan:
 
-1. A **recommended crop** and the model's **confidence**.
-2. A **natural-language explanation** describing which factors drove the decision.
-3. A **SHAP bar chart** visualizing each feature's contribution (red = positive, blue = negative).
+1. **Tanaman yang direkomendasikan** beserta **tingkat kepercayaan** model.
+2. **Penjelasan berbahasa Indonesia** yang mendeskripsikan faktor-faktor pendorong keputusan.
+3. **Grafik batang SHAP** yang memvisualisasikan kontribusi setiap fitur (merah = positif, biru = negatif).
 
 ---
 
-## Project Structure
+## Struktur Proyek
 
 ```
-dssproject/
+deciflora/
 ├── dataset/
-│   └── Crop_recommendation.csv          # raw training data
-├── docs/
-│   ├── implementation.md
-│   └── ui-spec.md
+│   └── Crop_recommendation.csv          # data pelatihan mentah
 ├── model/
-│   ├── xgb_model.json                   # trained XGBoost model
-│   ├── scaler.pkl                       # fitted StandardScaler
-│   └── label_encoder.pkl                # fitted LabelEncoder
+│   ├── xgb_model.json                   # model XGBoost terlatih
+│   ├── scaler.pkl                       # StandardScaler yang sudah di-fit
+│   └── label_encoder.pkl                # LabelEncoder yang sudah di-fit
 ├── notebooks/
-│   └── train.ipynb                      # original research notebook (unchanged)
-├── output/                              # notebook outputs (plots, metrics)
+│   └── train.ipynb                      # notebook penelitian asli
 ├── src/
 │   ├── __init__.py
-│   ├── model.py                         # load model + prediction
-│   ├── nlg.py                           # natural-language explanation
-│   └── train_model.py                   # train & save the model (run once)
+│   ├── model.py                         # muat model + prediksi
+│   ├── nlg.py                           # penjelasan berbahasa Indonesia
+│   └── train_model.py                   # latih & simpan model (jalankan sekali)
 ├── app/
-│   └── main.py                          # Streamlit application
+│   └── main.py                          # aplikasi Streamlit
 ├── pyproject.toml
 ├── uv.lock
 └── README.md
@@ -73,115 +69,103 @@ dssproject/
 
 ---
 
-## How It Works
+## Cara Kerja
 
-1. **Model loading** (`src/model.py`)
-   - Uses `XGBClassifier.load_model` on `model/xgb_model.json`.
-   - Loads the fitted `StandardScaler` and `LabelEncoder` via `joblib`.
+1. **Pemuatan model** (`src/model.py`)
+   - Menggunakan `XGBClassifier.load_model` pada `model/xgb_model.json`.
+   - Memuat `StandardScaler` dan `LabelEncoder` yang sudah di-fit via `joblib`.
 
-2. **Prediction** (`src/model.py`)
-   - Repeats the exact preprocessing from the notebook:
-     - Orders features → scales with the saved scaler → predicts.
-   - Returns the crop label and class probability.
+2. **Prediksi** (`src/model.py`)
+   - Mengulangi preprocessing persis seperti di notebook:
+     - Urutan fitur → scaling dengan scaler → prediksi.
+   - Mengembalikan label tanaman dan probabilitas kelas.
 
-3. **Explainability** (`app/main.py`)
-   - Builds a `shap.TreeExplainer` from the model (cached).
-   - Computes SHAP values for the input instance.
-   - Plots the contributions for the predicted class.
+3. **Eksplainabilitas** (`app/main.py`)
+   - Membangun `shap.TreeExplainer` dari model (di-cache).
+   - Menghitung nilai SHAP untuk instance input.
+   - Memplot kontribusi untuk kelas yang diprediksi.
 
 4. **NLG** (`src/nlg.py`)
-   - Recapitulates the notebook's explanation logic:
-     - High confidence (≥80%) → "highly recommends".
-     - Lists the top positive (supporting) and negative (warning) SHAP factors with their actual values.
+   - Menghasilkan teks penjelasan dalam Bahasa Indonesia:
+     - Kepercayaan tinggi (≥80%) → "sangat merekomendasikan".
+     - Mencantumkan faktor SHAP positif teratas (pendukung) dan negatif (peringatan) beserta nilai aktualnya.
 
 ---
 
-## Getting Started
+## Memulai
 
-### Prerequisites
+### Prasyarat
 
 - **Python** >= 3.12
-- **[uv](https://docs.astral.sh/uv/)** (recommended) — the project uses `uv.lock`
-  > Tradeoff with your package manager if you prefer; the project is Python and package-agnostic.
+- **[uv](https://docs.astral.sh/uv/)** (disarankan) — proyek menggunakan `uv.lock`
 
-### Installation
+### Instalasi
 
 ```bash
-# Install dependencies (uses uv, per the lock file)
 uv sync
-
-# Activate the virtual environment
 source .venv/bin/activate
 ```
 
-Alternatively with `pip`:
+Atau dengan `pip`:
 
 ```bash
 pip install -e .
 ```
 
-> The app also imports `scikit-learn` (transitively pulled in by `xgboost`) for
-> `StandardScaler` / `LabelEncoder`.
+### Latih model (opsional)
 
-### Train the model (optional)
-
-Trained artifacts already commit in `model/` (see [Model & Artifacts](#model--artifacts)),
-so you can skip this step. To regenerate them:
+Artefak terlatih sudah tersedia di `model/`, sehingga langkah ini bisa dilewati. Untuk menghasilkan ulang:
 
 ```bash
 python src/train_model.py
 ```
 
-This reproduces the notebook's training, runs `RandomizedSearchCV` over an
-XGBoost classifier, and saves `xgb_model.json`, `scaler.pkl`, and
-`label_encoder.pkl` into `model/`.
-
-### Run the application
+### Jalankan aplikasi
 
 ```bash
 streamlit run app/main.py
 ```
 
-Open the printed URL (default: `http://localhost:8501`).
+Buka URL yang ditampilkan (default: `http://localhost:8501`).
 
 ---
 
-## Usage
+## Penggunaan
 
-1. Fill in the seven soil/environment fields.
-2. Click **Predict Crop**.
-3. Read the recommendation, the NLG explanation, and the SHAP chart.
-
----
-
-## Model & Artifacts
-
-| File                    | Description                                  |
-|-------------------------|----------------------------------------------|
-| `model/xgb_model.json`  | Trained XGBoost classifier (multi-class)      |
-| `model/scaler.pkl`      | Fitted `StandardScaler`                       |
-| `model/label_encoder.pkl` | Fitted `LabelEncoder` (crop labels)         |
-
-> **Note:** The original `notebooks/train.ipynb` does **not** save the model.
-> The `src/train_model.py` script is the source of the committed artifacts.
+1. Isi tujuh kolom parameter tanah/lingkungan.
+2. Klik **Rekomendasikan Tanaman**.
+3. Baca rekomendasi, penjelasan NLG, dan grafik SHAP.
 
 ---
 
-## Milestones
+## Model & Artefak
 
-1. **Load trained model** — `src/model.py` (`load_model`, `predict_crop`).
-2. **Streamlit UI** — `app/main.py` input form + prediction display.
-3. **SHAP integration** — `TreeExplainer` visualization in the UI.
-4. **NLG explanation** — `src/nlg.py` readable recommendation text in the UI.
+| File                      | Keterangan                                    |
+|---------------------------|-----------------------------------------------|
+| `model/xgb_model.json`    | Classifier XGBoost terlatih (multi-kelas)     |
+| `model/scaler.pkl`        | `StandardScaler` yang sudah di-fit            |
+| `model/label_encoder.pkl` | `LabelEncoder` (label tanaman)                |
 
----
-
-## Documentation
-
-See `docs/` for additional implementation and UI-spec notes.
+> **Catatan:** `notebooks/train.ipynb` tidak menyimpan model.
+> `src/train_model.py` adalah sumber artefak yang di-commit.
 
 ---
 
-## License
+## Milestone
 
-Not specified yet — contact the project owner before reuse.
+1. **Muat model terlatih** — `src/model.py` (`load_model`, `predict_crop`).
+2. **UI Streamlit** — `app/main.py` form input + tampilan prediksi.
+3. **Integrasi SHAP** — visualisasi `TreeExplainer` di UI.
+4. **Penjelasan NLG** — `src/nlg.py` teks rekomendasi berbahasa Indonesia di UI.
+
+---
+
+## Dokumentasi
+
+Lihat `docs/` untuk catatan implementasi dan spesifikasi UI tambahan.
+
+---
+
+## Lisensi
+
+Belum ditentukan — hubungi pemilik proyek sebelum menggunakan ulang.
