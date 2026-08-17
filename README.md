@@ -1,10 +1,12 @@
-# 🌱 Sistem Rekomendasi Tanaman
+# Sistem Rekomendasi Tanaman
 
 Aplikasi web **inference-only** yang memprediksi tanaman paling cocok untuk suatu lahan berdasarkan parameter tanah dan lingkungan, serta menjelaskan *mengapa* menggunakan SHAP dan penjelasan berbahasa Indonesia (NLG).
 
 Dibangun dengan **Streamlit**, **XGBoost**, dan **SHAP**.
 
 ---
+
+![Teks Alternatif](assets/image.jpg)
 
 ## 📋 Daftar Isi
 
@@ -160,12 +162,8 @@ Buka URL yang ditampilkan (default: `http://localhost:8501`).
 
 ---
 
-## Dokumentasi
-
-Lihat `docs/` untuk catatan implementasi dan spesifikasi UI tambahan.
-
 ---
 
 ## Lisensi
 
-Belum ditentukan — hubungi pemilik proyek sebelum menggunakan ulang.
+Penggunaan kode untuk keperluan akademis dan non-komersial diperbolehkan dengan mencantumkan atribusi yang sesuai.
