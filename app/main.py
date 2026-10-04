@@ -68,7 +68,7 @@ if submitted:
         label, probability = predict_crop(feature_dict)
         # Translate crop label to Indonesian
         translation_map = {
-            "rice": "beras",
+            "rice": "padi",
             "maize": "jagung",
             "cotton": "kapas",
             "mango": "mangga",
